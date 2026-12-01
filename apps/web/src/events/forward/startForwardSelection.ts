@@ -16,8 +16,9 @@ import { isSelectableForForward } from "./isSelectableForForward";
  * Enter selection mode for Forward on a message, if that is the flow for where the message was chosen.
  *
  * It is when `feature_multi_select_forward` is on, the message is in a room's main timeline or a thread on the
- * default timeline, and the message can be selected. Otherwise (the image viewer, the pinned list, search results,
- * stickers, live locations, the labs timeline) the caller opens today's single-message forward dialog.
+ * default timeline, and the message can be selected. Search results have no selection mode: they open the "Forward to"
+ * picker for that message alone (`forwardSearchResult`). Otherwise (the image viewer, the pinned list, stickers, live
+ * locations, the labs timeline) the caller opens today's single-message forward dialog.
  *
  * @returns Whether selection mode was entered.
  */
@@ -29,7 +30,10 @@ export function startForwardSelection(
 ): boolean {
     if (!SettingsStore.getValue("feature_multi_select_forward")) return false;
     if (SettingsStore.getValue("feature_new_timeline")) return false;
-    if (timelineRenderingType !== TimelineRenderingType.Room && timelineRenderingType !== TimelineRenderingType.Thread) {
+    if (
+        timelineRenderingType !== TimelineRenderingType.Room &&
+        timelineRenderingType !== TimelineRenderingType.Thread
+    ) {
         return false;
     }
     if (!isSelectableForForward(event)) return false;

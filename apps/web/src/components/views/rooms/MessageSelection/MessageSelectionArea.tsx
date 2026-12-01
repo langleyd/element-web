@@ -52,8 +52,7 @@ export function MessageSelectionArea({ roomId, threadId, children }: MessageSele
     const store = SDKContextClass.instance.messageSelectionStore;
     const snapshot = useMessageSelection();
     const selecting = store.isActiveFor(roomId, threadId);
-    const notice =
-        snapshot.notice?.roomId === roomId && snapshot.notice.threadId === threadId ? snapshot.notice : null;
+    const notice = snapshot.notice?.roomId === roomId && snapshot.notice.threadId === threadId ? snapshot.notice : null;
     const scope = snapshot.announcementScope;
     const announcement = scope?.roomId === roomId && scope.threadId === threadId ? snapshot.announcement : "";
 

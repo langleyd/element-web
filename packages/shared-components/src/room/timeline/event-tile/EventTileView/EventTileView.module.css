@@ -1994,4 +1994,14 @@
     display: flex;
     justify-content: center;
     align-items: center;
+
+    /* Hovering an unticked checkbox keeps its resting border: Compound's green hover border reads as ticked,
+       most of all on the dark theme. The whole tile is the click target, so the cursor already says it can be
+       clicked. */
+    @media (hover) {
+        input:not(:checked):hover + * {
+            border-color: var(--cpd-color-border-interactive-primary);
+            box-shadow: none;
+        }
+    }
 }

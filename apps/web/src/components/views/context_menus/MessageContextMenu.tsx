@@ -72,6 +72,7 @@ import { type OpenReportEventDialogPayload } from "../../../dispatcher/payloads/
 import { createMapSiteLinkFromEvent } from "../../../utils/location";
 import { getForwardableEvent } from "../../../events/forward/getForwardableEvent";
 import { startForwardSelection } from "../../../events/forward/startForwardSelection";
+import { forwardSearchResult } from "../dialogs/ForwardMessagesDialog/forwardSelectedMessages";
 import { getShareableLocationEvent } from "../../../events/location/getShareableLocationEvent";
 import { type ShowThreadPayload } from "../../../dispatcher/payloads/ShowThreadPayload";
 import { CardContext } from "../right_panel/context";
@@ -279,6 +280,20 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
                 forwardableEvent,
                 this.context.timelineRenderingType,
                 this.context.threadId,
+            )
+        ) {
+            this.closeMenu();
+            return;
+        }
+        // Forward on a search result opens the same "Forward to" picker, for that message alone
+        if (
+            !this.props.onCloseDialog &&
+            forwardableEvent === this.props.mxEvent &&
+            forwardSearchResult(
+                MatrixClientPeg.safeGet(),
+                forwardableEvent,
+                this.context.timelineRenderingType,
+                this.context.roomId,
             )
         ) {
             this.closeMenu();

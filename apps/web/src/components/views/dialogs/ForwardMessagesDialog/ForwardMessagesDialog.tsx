@@ -7,7 +7,7 @@
 
 import React, { type JSX } from "react";
 import { type MatrixClient } from "matrix-js-sdk/src/matrix";
-import { Button, Text } from "@vector-im/compound-web";
+import { Button } from "@vector-im/compound-web";
 import { RoomPickerView, useCreateAutoDisposedViewModel, useViewModel } from "@element-hq/web-shared-components";
 
 import BaseDialog from "../BaseDialog";
@@ -24,12 +24,12 @@ interface ForwardMessagesDialogProps {
 }
 
 /**
- * The "Forward to" picker for forwarding several messages: up to 5 chats, then Forward.
+ * The "Forward to" picker for forwarding messages: up to 5 chats, then Forward.
  * It keeps the same height whatever the list holds, so it doesn't jump while the user searches.
  */
 export function ForwardMessagesDialog({ onFinished, ...props }: ForwardMessagesDialogProps): JSX.Element {
     const vm = useCreateAutoDisposedViewModel(() => new ForwardMessagesDialogViewModel({ ...props, onFinished }));
-    const { canSend, limitText } = useViewModel(vm);
+    const { canSend } = useViewModel(vm);
 
     return (
         <BaseDialog
@@ -39,13 +39,6 @@ export function ForwardMessagesDialog({ onFinished, ...props }: ForwardMessagesD
             hasCancel={true}
         >
             <RoomPickerView vm={vm} className="mx_ForwardMessagesDialog_picker" />
-            <div className="mx_ForwardMessagesDialog_notes" aria-live="polite">
-                {limitText && (
-                    <Text as="p" size="sm" className="mx_ForwardMessagesDialog_limit">
-                        {limitText}
-                    </Text>
-                )}
-            </div>
             <div className="mx_ForwardMessagesDialog_buttons">
                 <Button size="lg" kind="secondary" onClick={vm.cancel}>
                     {_t("action|cancel")}

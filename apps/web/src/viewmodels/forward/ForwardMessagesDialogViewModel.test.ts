@@ -112,12 +112,12 @@ describe("ForwardMessagesDialogViewModel", () => {
         expect(byId.get("!room2:server")).toBe("@bob:server");
     });
 
-    it("has no send summary, only the limit line once 5 chats are chosen", () => {
+    it("has no send summary and no limit line once 5 chats are chosen", () => {
         const vm = createViewModel();
         for (const room of rooms.slice(0, 5)) vm.toggleRoom(room.roomId);
         const snapshot = vm.getSnapshot();
 
-        expect(snapshot.limitText).toBe("You can forward to up to 5 chats at a time.");
+        expect(snapshot).not.toHaveProperty("limitText");
         expect(snapshot).not.toHaveProperty("summaryText");
         expect(snapshot.canSend).toBe(true);
     });

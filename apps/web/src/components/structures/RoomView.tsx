@@ -2551,7 +2551,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             !this.state.search;
         if (showComposer) {
             messageComposer = (
-                <MessageSelectionArea roomId={this.state.room.roomId} threadId={null}>
+                <MessageSelectionArea key="composer" roomId={this.state.room.roomId} threadId={null}>
                     <MessageComposer
                         room={this.state.room}
                         e2eStatus={this.state.e2eStatus}
@@ -2559,6 +2559,14 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                         replyToEvent={this.state.replyToEvent}
                         permalinkCreator={this.permalinkCreator}
                     />
+                </MessageSelectionArea>
+            );
+        } else if (this.state.search && myMembership === KnownMembership.Join) {
+            // No composer over search results, but a forward from them still shows its toast here. Keyed apart from
+            // the composer's area, so opening search ends selection mode as before.
+            messageComposer = (
+                <MessageSelectionArea key="search" roomId={this.state.room.roomId} threadId={null}>
+                    {null}
                 </MessageSelectionArea>
             );
         }

@@ -31,8 +31,6 @@ const SUGGESTION_LIMIT = 5;
 export interface ForwardMessagesDialogViewSnapshot extends RoomPickerViewSnapshot {
     /** Whether Send can be pressed: at least one chat is selected. */
     canSend: boolean;
-    /** Shown when 5 chats are selected and the rest are disabled. Provisional until the design review. */
-    limitText?: string;
 }
 
 interface ForwardMessagesDialogViewModelProps {
@@ -46,6 +44,7 @@ interface ForwardMessagesDialogViewModelProps {
 
 /**
  * View model for the "Forward to" picker: up to 5 chats, chosen with the shared {@link RoomPickerView}.
+ * At 5 the other chats are disabled, without a line saying why, as on Element X.
  */
 export class ForwardMessagesDialogViewModel
     extends BaseViewModel<ForwardMessagesDialogViewSnapshot, ForwardMessagesDialogViewModelProps>
@@ -136,10 +135,6 @@ export class ForwardMessagesDialogViewModel
             ],
             selectedRooms: selectedRooms.map((room) => this.toViewRoom(room)),
             canSend: count > 0,
-            limitText:
-                count >= MAX_FORWARD_DESTINATIONS
-                    ? _t("forward|multi|limit", { count: MAX_FORWARD_DESTINATIONS })
-                    : undefined,
         });
     }
 

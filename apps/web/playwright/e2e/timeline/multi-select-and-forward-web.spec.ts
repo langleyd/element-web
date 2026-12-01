@@ -273,6 +273,17 @@ test.describe("Multi-select and forward", () => {
         await expect(checkbox(tile(timeline, "Message D"))).not.toBeChecked();
         await expect(selectionBar(page)).toContainText("2 selected");
 
+        // Hovering an unticked checkbox keeps its resting border, on the dark theme too: no green hover border
+        await app.settings.setValue("theme", null, SettingLevel.ACCOUNT, "dark");
+        await expect(page.locator("body")).toHaveClass(/cpd-theme-dark/);
+        const messageD = tile(timeline, "Message D");
+        const boxUi = messageD.getByTestId("event-tile-selection-checkbox").locator("input + *");
+        await page.mouse.move(0, 0);
+        const restingBorder = await boxUi.evaluate((el) => getComputedStyle(el).borderTopColor);
+        await checkbox(messageD).hover();
+        await expect(boxUi).toHaveCSS("border-top-color", restingBorder);
+        await expect(boxUi).toHaveCSS("box-shadow", "none");
+
         for (const text of ["Lunch today?", "Message deleted", "A brand new topic"]) {
             const unavailable = tile(timeline, text);
             await expect(unavailable).toHaveAttribute("aria-disabled", "true");
@@ -348,7 +359,7 @@ test.describe("Multi-select and forward", () => {
         expect(await lastBodies(page, 1)).toEqual(["A message that arrives while selecting"]);
     });
 
-    test("AC-5: The Forward to picker takes up to 5 chats and explains the limit", async ({
+    test("AC-5: The Forward to picker takes up to 5 chats and disables the rest", async ({
         page,
         app,
         bot,
@@ -427,7 +438,8 @@ test.describe("Multi-select and forward", () => {
             "aria-disabled",
             "true",
         );
-        await expect(dialog.getByText("You can forward to up to 5 chats at a time.")).toBeVisible();
+        // The other chats are disabled without a line saying why, as on Element X (the room's decision, revision 8)
+        await expect(dialog.getByText(/up to 5 chats/)).toHaveCount(0);
         // No summary of what will be sent: the chosen chats show in the search field
         await expect(dialog.getByText(/will be sent to/)).toHaveCount(0);
         await expect(dialog.getByRole("button", { name: "Forward", exact: true })).toBeEnabled();
@@ -703,6 +715,42 @@ test.describe("Multi-select and forward", () => {
 
         await expect(page.getByRole("dialog", { name: "Forward message" })).toBeVisible();
         await expect(selectionBar(page)).toHaveCount(0);
+    });
+
+    // Not an acceptance criterion yet (the room asked for it in prototype revision 8): the spec should add one.
+    test("Forward on a search result opens the Forward to picker for that message", async ({
+        page,
+        app,
+        bot,
+        sourceRoomId,
+    }) => {
+        await createDestination(app, "Search destination one");
+        await createDestination(app, "Search destination two");
+        await receiveMessages(app, bot, sourceRoomId, ["Findable forward message", "Another message"]);
+        await app.viewRoomByName(SOURCE);
+
+        const searchbox = (await app.openRoomInfoPanel()).locator(".mx_RoomSummaryCard_search").getByRole("searchbox");
+        await searchbox.fill("Findable");
+        await searchbox.press("Enter");
+        const results = page.locator(".mx_RoomView_searchResultsPanel");
+
+        // Two chats: the new picker, not today's dialog; the user stays on the results and sees the toast
+        await chooseForward(page, results, "Findable forward message");
+        await expect(page.getByRole("dialog", { name: "Forward message" })).toHaveCount(0);
+        let dialog = await pickChats(page, ["Search destination one", "Search destination two"]);
+        await expect(dialog.getByRole("option", { name: SOURCE, exact: true })).toHaveCount(0);
+        await dialog.getByRole("button", { name: "Forward", exact: true }).click();
+        await expect(dialog).toHaveCount(0);
+        await expect(page.getByText("1 message forwarded", { exact: true }).first()).toBeVisible();
+        await expect(tile(results, "Findable forward message")).toBeVisible();
+        await expect(selectionBar(page)).toHaveCount(0);
+
+        // One chat: go there, where the message has arrived
+        await chooseForward(page, results, "Findable forward message");
+        dialog = await pickChats(page, ["Search destination one"]);
+        await dialog.getByRole("button", { name: "Forward", exact: true }).click();
+        await expect(page.getByRole("banner").getByText("Search destination one")).toBeVisible();
+        await expect(tile(mainTimeline(page), "Findable forward message")).toBeVisible();
     });
 
     test.fixme(

@@ -1289,10 +1289,6 @@
         "multi": {
             "chats": "Chats",
             "empty": "No chats found",
-            "limit": {
-                "one": "You can forward to up to %(count)s chat at a time.",
-                "other": "You can forward to up to %(count)s chats at a time."
-            },
             "list_title": "Chats to forward to",
             "search_placeholder": "Search chats",
             "suggestions": "Suggestions",
